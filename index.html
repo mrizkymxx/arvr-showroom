@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rizky Atelier: Showroom Mebel Jepara dalam AR dan VR</title>
+<meta name="description" content="Praktikum Teknologi AR/VR, UNISNU Jepara. Lihat kursi 3D di ruanganmu (AR) dan jelajahi showroom mebel dalam tur VR 360°.">
+<meta name="theme-color" content="#12261b">
+<link rel="icon" href="assets/img/marker.jpg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#beranda" aria-label="Beranda">
+    <span class="dot"></span><span>Rizky Atelier</span>
+  </a>
+  <nav id="nav" aria-label="Menu utama">
+    <a href="#beranda" data-tab="beranda">Beranda</a>
+    <a href="#ar" data-tab="ar">AR</a>
+    <a href="#vr" data-tab="vr">VR 360°</a>
+    <a href="#video" data-tab="video">Video</a>
+    <a href="#bukti" data-tab="bukti">Bukti</a>
+  </nav>
+  <button id="theme" class="icon" aria-label="Ganti tema terang atau gelap" title="Tema">◐</button>
+</header>
+
+<main>
+  <!-- ============ BERANDA ============ -->
+  <section id="beranda" class="panel" data-panel="beranda">
+    <div class="hero">
+      <p class="eyebrow">Praktikum Teknologi AR/VR</p>
+      <h1>Showroom mebel Jepara,<br>dalam AR dan VR.</h1>
+      <p class="lead">Pilih pengalaman yang ingin kamu lihat. Semua dapat dibuka langsung di ponsel, tanpa aplikasi tambahan.</p>
+    </div>
+    <div class="choices">
+      <a class="choice big" href="#ar">
+        <span class="tag">AR</span>
+        <h2>Lihat kursi di ruanganmu</h2>
+        <p>Pilih produk, lalu tempatkan pada ukuran sebenarnya lewat kamera ponsel.</p>
+        <span class="go">Buka AR →</span>
+      </a>
+      <a class="choice big" href="#vr">
+        <span class="tag">VR</span>
+        <h2>Jelajahi showroom 360°</h2>
+        <p>Dua ruang, hotspot untuk berpindah ruang, dan titik info produk. Mendukung mode Cardboard.</p>
+        <span class="go">Buka tur VR →</span>
+      </a>
+      <a class="choice" href="#video"><span class="tag">Video</span><h2>Demonstrasi</h2><p>Rekaman pemindaian marker dan tur VR.</p></a>
+      <a class="choice" href="#bukti"><span class="tag">Bukti</span><h2>Hasil uji dan laporan</h2><p>Tangkapan layar, tabel uji, dan unduhan PDF.</p></a>
+    </div>
+    <div class="who">
+      <img src="assets/img/qr-web.png" width="88" height="88" alt="Kode QR halaman ini">
+      <div>
+        <strong>Muhammad Rizky</strong> · NIM 231250000522<br>
+        Sistem Informasi, Fakultas Sains dan Teknologi, UNISNU Jepara<br>
+        Dosen pengampu: Heru Saputro, M.Kom
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AR ============ -->
+  <section id="ar" class="panel" data-panel="ar" hidden>
+    <h2 class="title">AR: pilih produk, lihat di ruanganmu</h2>
+    <p class="sub">Ketuk <b>Lihat di ruanganmu</b> pada ponsel. Android memakai Scene Viewer atau WebXR, iPhone memakai AR Quick Look. Di komputer, putar model dengan menggeser.</p>
+    <div class="chips" id="chips" role="tablist" aria-label="Pilih produk"></div>
+    <div class="ar-grid">
+      <div class="mvwrap">
+        <div id="mvhost" class="mvhost"><p class="muted center pad">Memuat penampil 3D…</p></div>
+      </div>
+      <aside class="card" id="prod">
+      </aside>
+    </div>
+
+    <div class="card marker">
+      <div class="marker-img"><img src="assets/img/marker.jpg" alt="Marker AR Rizky Atelier" width="220"></div>
+      <div>
+        <span class="tag">AR berbasis marker</span>
+        <h3>Versi Assemblr Studio</h3>
+        <p>Buka tautan Assemblr di ponsel, lalu arahkan kamera ke marker di samping (tampilkan di layar atau cetak di kertas matte). Kursi 3D muncul di atas kartu.</p>
+        <div class="row">
+          <a class="btn" id="ar-link" target="_blank" rel="noopener">Buka proyek Assemblr</a>
+          <a class="btn ghost" href="assets/img/marker.jpg" download="marker_rizky_atelier.jpg">Unduh marker</a>
+        </div>
+        <img class="qr" src="assets/img/qr-ar.png" width="104" height="104" alt="Kode QR proyek Assemblr">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VR ============ -->
+  <section id="vr" class="panel" data-panel="vr" hidden>
+    <h2 class="title">VR: tur showroom 360°</h2>
+    <p class="sub">Geser atau putar ponsel untuk melihat sekeliling. Ketuk <b>lingkaran hijau</b> untuk berpindah ruang dan <b>tanda “i”</b> untuk membaca info produk.</p>
+    <div class="row wrap" id="roombar"></div>
+    <div class="tourbox" id="tourbox">
+      <div id="tourhost"><p class="muted center pad">Memuat mesin VR…</p></div>
+      <div class="fade" id="fade"><span>Memuat panorama…</span></div>
+      <button class="btn exit" id="exitvr" hidden>Keluar mode Cardboard</button>
+    </div>
+    <div class="row wrap">
+      <button class="btn" id="cardboard">Mode Cardboard (layar terbelah)</button>
+      <button class="btn ghost" id="gyro" hidden>Aktifkan sensor gerak</button>
+      <span class="muted small" id="roomname"></span>
+    </div>
+    <h3 class="mt">Titik info ruangan ini</h3>
+    <div class="infolist" id="infolist"></div>
+    <p class="muted small">Mode Cardboard membagi layar menjadi dua mata untuk dipakai pada Google Cardboard. Tampilan sederhana tanpa koreksi distorsi lensa; arahkan titik pandang pada hotspot selama sekitar 1,5 detik untuk memilihnya.</p>
+  </section>
+
+  <!-- ============ VIDEO ============ -->
+  <section id="video" class="panel" data-panel="video" hidden>
+    <h2 class="title">Video demonstrasi</h2>
+    <p class="sub">Pemindaian marker AR dan eksplorasi tur VR (2–3 menit).</p>
+    <div id="videohost" class="videohost"></div>
+  </section>
+
+  <!-- ============ BUKTI ============ -->
+  <section id="bukti" class="panel" data-panel="bukti" hidden>
+    <h2 class="title">Bukti dan hasil uji</h2>
+    <div class="row wrap">
+      <a class="btn" href="assets/doc/laporan.pdf" target="_blank" rel="noopener">Unduh laporan (PDF)</a>
+      <a class="btn ghost" id="mil-link" target="_blank" rel="noopener" hidden>Proyek MilleaLab</a>
+    </div>
+    <h3 class="mt">Hasil uji</h3>
+    <div class="tablewrap"><table id="tests"><thead><tr><th>Pengujian</th><th>Hasil</th></tr></thead><tbody></tbody></table></div>
+    <h3 class="mt">Tangkapan layar</h3>
+    <div class="shots">
+      <figure><img loading="lazy" src="assets/img/uji-ar-1.jpg" alt="Uji AR sudut 1"><figcaption>Uji AR di ponsel, sudut 1</figcaption></figure>
+      <figure><img loading="lazy" src="assets/img/uji-ar-2.jpg" alt="Uji AR sudut 2"><figcaption>Uji AR di ponsel, sudut 2</figcaption></figure>
+      <figure><img loading="lazy" src="assets/img/assemblr-publish.jpg" alt="Publikasi Assemblr"><figcaption>Publikasi Assemblr (tautan dan QR)</figcaption></figure>
+      <figure class="wide"><img loading="lazy" src="assets/img/glb-perbandingan.png" alt="Model asli dan ringan"><figcaption>Model asli (83.640 segitiga, Draco) dan versi ringan (16.728 segitiga)</figcaption></figure>
+    </div>
+    <h3 class="mt">Catatan teknis</h3>
+    <ul class="notes">
+      <li>Model asli berkompresi Draco macet saat diimpor ke Assemblr; diperbaiki dengan mengurangi segitiga (Decimate) dan mengekspor tanpa Draco.</li>
+      <li>Panorama dirender sendiri dengan Blender Cycles dari scene milik penulis (4096 × 2048, sekitar 20 menit per gambar di CPU).</li>
+      <li>Model 3D adalah rekonstruksi visual dari katalog mebel klasik, bukan CAD pabrikan. Warna di AR bisa tampak lebih gelap karena efek material kilap tidak ikut pada versi ringan.</li>
+      <li>Mode Cardboard pada web ini sederhana (tanpa koreksi distorsi lensa) dan diuji pada peramban desktop; uji pada ponsel dan headset perlu dikonfirmasi.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© 2026 Muhammad Rizky · Praktikum Teknologi AR/VR · UNISNU Jepara</span>
+  <span class="muted">Aset dan model milik penulis (proyek Rizky Atelier). Tidak mewakili CAD pabrikan.</span>
+</footer>
+
+<script src="config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
