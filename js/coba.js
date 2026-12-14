@@ -12,7 +12,7 @@
   var sel = byId[q] || PRODUCTS[0];
   var scene = $("#scene"), reticle = $("#reticle"), preview = $("#preview"), placedRoot = $("#placed"), cam = $("#cam");
   var placed = [], session = null, hitSource = null, lastHit = null, inAR = false;
-  var sizes = {}, spinYaw = 0, dragging = false, lastInput = 0;
+  var sizes = {}, spinYaw = 0.62, dragging = false, lastInput = 0;
 
   /* ---------- pilihan produk ---------- */
   function buildPicks(box, labelOnly) {
