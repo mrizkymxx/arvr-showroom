@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rizky Atelier: coba furnitur di ruanganmu</title>
-<meta name="description" content="Letakkan furnitur mebel Jepara dengan ukuran asli di ruanganmu lewat kamera ponsel, atau jelajahi showroom 360°.">
+<meta name="description" content="94 furnitur mebel dalam 7 koleksi. Letakkan dengan ukuran asli di ruanganmu lewat kamera ponsel, atau jelajahi showroom 360°.">
 <link rel="stylesheet" href="css/site.css">
 <script src="js/site.js"></script>
 </head>
@@ -15,7 +15,6 @@
     <a href="index.html" data-page="beranda">Beranda</a>
     <a href="coba.html" data-page="coba">Coba</a>
     <a href="tur.html" data-page="tur">Tur 360°</a>
-    <a href="proyek.html" data-page="proyek">Proyek</a>
   </nav>
   <button id="theme" class="icon" aria-label="Ganti tema terang atau gelap">◐</button>
 </header>
@@ -24,21 +23,18 @@
   <section class="hero">
     <div>
       <h1>Coba furnitur<br>di ruanganmu.</h1>
-      <p class="lead">Arahkan kamera ke lantai, ketuk, dan lihat apakah ukurannya muat.</p>
+      <p class="lead">Pilih dari 94 furnitur, arahkan kamera ke lantai, dan lihat apakah ukurannya muat.</p>
       <div class="row cta">
         <a class="btn primary" href="coba.html">Mulai coba</a>
         <a class="link" href="tur.html">Tur showroom 360°</a>
       </div>
     </div>
-    <a class="hero-tile" href="coba.html?p=kursi-lounge">
-      <img src="assets/thumb/kursi-lounge.png" alt="Kursi Lounge Nantes" width="720" height="540">
-      <span>Kursi Lounge · 1090 × 920 × 780 mm</span>
-    </a>
+    <a class="hero-tile" id="hero" href="coba.html"><img id="hero-img" alt="" width="480" height="360"><span id="hero-cap"></span></a>
   </section>
 
-  <section class="block" aria-labelledby="h-produk">
-    <div class="head"><h2 id="h-produk">Furnitur</h2></div>
-    <div class="products" id="products"></div>
+  <section class="block" aria-labelledby="h-kol">
+    <div class="head"><h2 id="h-kol">Koleksi</h2></div>
+    <div class="colgrid" id="cols"></div>
   </section>
 
   <section class="block" aria-labelledby="h-tur">
@@ -50,20 +46,21 @@
       </div>
     </a>
   </section>
-
-  <section class="block about">
-    <p><strong>Muhammad Rizky</strong> · NIM 231250000522 · Sistem Informasi, UNISNU Jepara<br>Praktikum Teknologi AR/VR · Dosen: Heru Saputro, M.Kom</p>
-    <a class="link" href="proyek.html">Laporan, video, dan hasil uji</a>
-  </section>
 </main>
 
-<footer class="foot"><span>© 2026 Muhammad Rizky</span><span>Model 3D adalah rekonstruksi visual, bukan CAD pabrikan.</span></footer>
+<footer class="foot"><span>© 2026 Muhammad Rizky · Praktikum Teknologi AR/VR · UNISNU Jepara</span><span>Model 3D adalah rekonstruksi visual, bukan CAD pabrikan.</span></footer>
 
 <script src="js/data.js"></script>
 <script>
-  document.getElementById("products").innerHTML = PRODUCTS.map(function (p) {
-    return "<a class='pcard' href='coba.html?p=" + p.id + "'><div class='tile'><img loading='lazy' width='720' height='540' alt='" + p.name + "' src='" + p.thumb + "'></div>" +
-      "<h3>" + p.name + "</h3><p>" + p.dimText + "</p></a>";
+  var byId = {}; PRODUCTS.forEach(function (p) { byId[p.id] = p; });
+  var f = byId["madison-50532-0"] || PRODUCTS[0];
+  document.getElementById("hero").href = "coba.html?p=" + f.id;
+  var hi = document.getElementById("hero-img"); hi.src = f.thumb; hi.alt = f.name;
+  document.getElementById("hero-cap").textContent = f.name + " · " + f.dimText;
+  document.getElementById("cols").innerHTML = COLLECTIONS.map(function (c) {
+    var p = byId[c.cover];
+    return "<a class='card col' href='coba.html?k=" + c.id + "'><div class='tile'><img loading='lazy' width='480' height='360' alt='' src='" + p.thumb + "'></div>" +
+      "<h3>" + c.name + "</h3><p>" + c.count + " furnitur</p></a>";
   }).join("");
 </script>
 </body>

@@ -1,56 +1,96 @@
-/* Halaman Coba: pratinjau 3D, lalu penempatan banyak furnitur lewat WebXR hit-test.
-   Cadangan: AR satu produk lewat <model-viewer> (Quick Look di iPhone, Scene Viewer di Android). */
+/* Halaman Coba: katalog 94 furnitur, pratinjau 3D, lalu penempatan banyak furnitur lewat WebXR hit-test.
+   Cadangan: AR satu produk lewat <model-viewer> (Quick Look di iPhone, Scene Viewer di Android). Model dimuat saat dipilih. */
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); };
   var THREE = AFRAME.THREE;
-  var PRODUCTS = window.PRODUCTS;
+  var PRODUCTS = window.PRODUCTS, COLLECTIONS = window.COLLECTIONS, CATEGORIES = window.CATEGORIES;
   var byId = {};
-  PRODUCTS.forEach(function (p) { byId[p.id] = p; p.asset = "#m-" + p.id; p.m = p.dims.map(function (v) { return v / 1000; }); });
+  PRODUCTS.forEach(function (p) { byId[p.id] = p; });
 
-  var q = new URLSearchParams(location.search).get("p");
-  var sel = byId[q] || PRODUCTS[0];
-  var scene = $("#scene"), reticle = $("#reticle"), preview = $("#preview"), placedRoot = $("#placed"), cam = $("#cam");
-  var placed = [], session = null, hitSource = null, lastHit = null, inAR = false;
+  var params = new URLSearchParams(location.search);
+  var filter = { col: COLLECTIONS.some(function (c) { return c.id === params.get("k"); }) ? params.get("k") : "all", cat: "all" };
+  var sel = byId[params.get("p")] || PRODUCTS.filter(function (p) { return filter.col === "all" || p.col === filter.col; })[0] || PRODUCTS[0];
+  var scene = $("#scene"), reticle = $("#reticle"), preview = $("#preview"), placedRoot = $("#placed"), cam = $("#cam"), mv = $("#mv");
+  var placed = [], session = null, hitSource = null, lastHit = null, inAR = false, mode = "none";
   var sizes = {}, spinYaw = 0.62, dragging = false, lastInput = 0;
 
-  /* ---------- pilihan produk ---------- */
-  function buildPicks(box, labelOnly) {
-    box.innerHTML = "";
-    PRODUCTS.forEach(function (p) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = box.id === "picker" ? "pick" : "";
-      b.dataset.id = p.id;
-      b.setAttribute("aria-pressed", p === sel ? "true" : "false");
-      b.setAttribute("aria-label", p.name);
-      b.innerHTML = "<img alt='' src='" + p.thumb + "'><span>" + p.name + "</span>";
-      b.addEventListener("click", function () { select(p); });
-      box.appendChild(b);
+  function list() {
+    return PRODUCTS.filter(function (p) { return (filter.col === "all" || p.col === filter.col) && (filter.cat === "all" || p.cat === filter.cat); });
+  }
+
+  /* ---------- filter dan katalog ---------- */
+  function buildFilters() {
+    var cs = $("#colsel");
+    cs.innerHTML = "<option value='all'>Semua koleksi (" + PRODUCTS.length + ")</option>" +
+      COLLECTIONS.map(function (c) { return "<option value='" + c.id + "'>" + c.name + " (" + c.count + ")</option>"; }).join("");
+    cs.value = filter.col;
+    cs.addEventListener("change", function () { filter.col = cs.value; renderCatalog(); });
+    [$("#chips"), $("#xrchips")].forEach(function (box) {
+      box.innerHTML = "";
+      [{ id: "all", name: "Semua" }].concat(CATEGORIES).forEach(function (c) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = box.id === "chips" ? "chip" : ""; b.dataset.cat = c.id; b.textContent = c.name;
+        b.addEventListener("click", function () { filter.cat = c.id; renderCatalog(); });
+        box.appendChild(b);
+      });
     });
   }
-  function refresh() {
-    Array.prototype.forEach.call(document.querySelectorAll("#picker button,#xrpick button"), function (b) {
+  function renderCatalog() {
+    var L = list();
+    Array.prototype.forEach.call(document.querySelectorAll("#chips button,#xrchips button"), function (b) {
+      b.setAttribute("aria-pressed", b.dataset.cat === filter.cat ? "true" : "false");
+    });
+    $("#count").textContent = L.length + " furnitur";
+    var g = $("#grid");
+    g.innerHTML = L.length ? "" : "";
+    if (!L.length) { g.innerHTML = "<div class='empty'>Tidak ada furnitur di kategori ini pada koleksi terpilih. Coba pilih \"Semua\" atau koleksi lain.</div>"; }
+    L.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "card"; b.dataset.id = p.id;
+      b.setAttribute("aria-pressed", p === sel ? "true" : "false");
+      b.innerHTML = "<div class='tile'><img loading='lazy' decoding='async' width='480' height='360' alt='' src='" + p.thumb + "'></div><h3></h3><p></p>";
+      b.querySelector("h3").textContent = p.name;
+      b.querySelector("p").textContent = p.dimText;
+      b.addEventListener("click", function () { select(p, true); });
+      g.appendChild(b);
+    });
+    var st = $("#xrstrip");
+    st.innerHTML = "";
+    L.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button"; b.dataset.id = p.id; b.setAttribute("aria-label", p.name); b.setAttribute("aria-pressed", p === sel ? "true" : "false");
+      b.innerHTML = "<img alt='' src='" + p.thumb + "'><span></span>";
+      b.querySelector("span").textContent = p.name;
+      b.addEventListener("click", function () { select(p, false); });
+      st.appendChild(b);
+    });
+  }
+  function markSelected() {
+    Array.prototype.forEach.call(document.querySelectorAll("#grid .card,#xrstrip button"), function (b) {
       b.setAttribute("aria-pressed", b.dataset.id === sel.id ? "true" : "false");
     });
     $("#mname").textContent = sel.name;
     $("#mdims").textContent = sel.dimText + " (L × D × T)";
     $("#xrinfo").textContent = sel.name + " · " + sel.dimText + " · " + placed.length + " di ruangan";
   }
-  function select(p) {
+  function select(p, scrollUp) {
     sel = p;
-    refresh();
+    markSelected();
     if (!inAR) showPreview();
-    var mv = $("#mv");
-    if (mv) mv.setAttribute("src", p.src);
+    if (mode === "single") mv.setAttribute("src", p.src);
+    if (scrollUp && !inAR) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
   }
 
   /* ---------- pratinjau ---------- */
   function showPreview() {
     preview.innerHTML = "";
-    var e = document.createElement("a-entity");
-    e.setAttribute("gltf-model", sel.asset);
+    $("#mdims").textContent = "Memuat model…";
+    var mine = sel, e = document.createElement("a-entity");
+    e.setAttribute("gltf-model", sel.src);
     e.addEventListener("model-loaded", function () {
+      if (mine !== sel) return;
+      $("#mdims").textContent = sel.dimText + " (L × D × T)";
       var box = new THREE.Box3().setFromObject(e.object3D);
       var size = box.getSize(new THREE.Vector3());
       sizes[sel.id] = { x: +size.x.toFixed(3), y: +size.y.toFixed(3), z: +size.z.toFixed(3), minY: +box.min.y.toFixed(3) };
@@ -60,6 +100,7 @@
       cam.object3D.rotation.set(-Math.atan2(camY - tY, dist), 0, 0);   // pitch ke bawah; lookAt pada pembungkus kamera membalik arah
       e.object3D.rotation.y = spinYaw;
     });
+    e.addEventListener("model-error", function () { $("#mdims").textContent = "Model gagal dimuat. Coba pilih lagi."; });
     preview.appendChild(e);
   }
   AFRAME.registerComponent("spin", {
@@ -84,13 +125,13 @@
   }
   function place(pos, yawDeg) {
     var e = document.createElement("a-entity");
-    e.setAttribute("gltf-model", sel.asset);
+    e.setAttribute("gltf-model", sel.src);
     e.object3D.position.set(pos.x, pos.y, pos.z);
     var yaw = yawDeg == null ? yawToward(pos) : yawDeg;
     e.object3D.rotation.set(0, yaw * Math.PI / 180, 0);
     placedRoot.appendChild(e);
     placed.push({ el: e, yaw: yaw });
-    refresh();
+    markSelected();
     msg(sel.name + " ditaruh. Ketuk lagi untuk menambah.");
     return e;
   }
@@ -103,12 +144,12 @@
   $("#b-undo").addEventListener("click", function () {
     var it = placed.pop();
     if (it && it.el.parentNode) it.el.parentNode.removeChild(it.el);
-    refresh();
+    markSelected();
   });
   $("#b-clear").addEventListener("click", function () {
     placed.forEach(function (it) { if (it.el.parentNode) it.el.parentNode.removeChild(it.el); });
     placed = [];
-    refresh();
+    markSelected();
   });
   $("#b-done").addEventListener("click", function () { if (session) session.end(); });
   $("#xrui").addEventListener("beforexrselect", function (e) { e.preventDefault(); });
@@ -157,21 +198,23 @@
       reticle.object3D.visible = false;
       preview.object3D.visible = true;
     });
-    refresh();
+    markSelected();
     msg("Arahkan kamera ke lantai dan gerakkan ponsel pelan-pelan.");
   });
 
   /* ---------- tombol utama menyesuaikan perangkat ---------- */
-  var go = $("#go"), hint = $("#hint"), mv = $("#mv");
-  function setMode(mode) {
+  var go = $("#go"), hint = $("#hint");
+  function setMode(m) {
+    mode = m;
     go.disabled = false;
-    if (mode === "multi") {
+    if (m === "multi") {
       go.textContent = "Mulai kamera";
       hint.textContent = "Ketuk layar untuk menaruh. Tambahkan beberapa furnitur untuk melihat apakah semuanya muat.";
       go.onclick = function () { scene.enterAR().catch(function (e) { hint.textContent = "Kamera tidak bisa dibuka: " + (e && e.message || e); }); };
-    } else if (mode === "single") {
+    } else if (m === "single") {
       go.textContent = "Lihat di ruanganmu";
-      hint.textContent = "Perangkat ini menampilkan satu furnitur per sesi AR. Pilih produk, lalu ketuk tombol ini.";
+      hint.textContent = "Perangkat ini menampilkan satu furnitur per sesi AR.";
+      mv.setAttribute("src", sel.src);
       go.onclick = function () { mv.activateAR(); };
     } else {
       go.textContent = "Butuh ponsel";
@@ -181,21 +224,23 @@
     }
   }
   function init() {
-    buildPicks($("#picker"));
-    buildPicks($("#xrpick"));
-    select(sel);
+    buildFilters();
+    renderCatalog();
+    markSelected();
+    showPreview();
     var xr = navigator.xr && navigator.xr.isSessionSupported ? navigator.xr.isSessionSupported("immersive-ar") : Promise.resolve(false);
     Promise.resolve(xr).catch(function () { return false; }).then(function (ok) {
       if (ok) return setMode("multi");
+      mv.setAttribute("src", sel.src);          // model-viewer perlu src untuk menilai dukungan AR
       var tries = 0;
       (function wait() {
         if (mv.canActivateAR) return setMode("single");
-        if (++tries > 20) return setMode("none");
+        if (++tries > 24) return setMode("none");
         setTimeout(wait, 250);
       })();
     });
   }
   if (scene.hasLoaded) init(); else scene.addEventListener("loaded", init);
 
-  window.Coba = { place: place, select: select, products: PRODUCTS, sizes: function () { return sizes; }, placed: function () { return placed.length; }, mode: function () { return go.textContent; } };
+  window.Coba = { place: place, select: select, products: PRODUCTS, byId: byId, sizes: function () { return sizes; }, placed: function () { return placed.length; }, mode: function () { return go.textContent; } };
 })();
