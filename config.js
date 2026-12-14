@@ -10,12 +10,13 @@ window.SITE = {
     { t: "Objek 3D Assemblr muncul stabil saat sudut kamera berubah", s: "ok" },
     { t: "Marker dicetak pada kertas lalu dipindai", s: "pending" },
     { t: "Label teks melayang pada objek AR Assemblr terbaca", s: "pending" },
-    { t: "Tur VR web: pindah ruang lewat hotspot dan buka titik info (Chrome desktop, ketukan mouse)", s: "ok" },
-    { t: "Tur VR web: ketukan sentuh pada hotspot (emulasi layar ponsel 390 × 844)", s: "ok" },
+    { t: "Tur 360°: pindah ruang lewat hotspot dan buka info produk (Chrome desktop)", s: "ok" },
+    { t: "Tur 360°: ketukan sentuh pada hotspot (emulasi layar ponsel 390 × 844)", s: "ok" },
     { t: "Mode Cardboard: tampilan dua mata muncul (Chrome desktop)", s: "ok" },
-    { t: "Tur VR web di ponsel sungguhan dengan sensor gerak", s: "pending" },
+    { t: "Tur 360° di ponsel sungguhan dengan sensor gerak", s: "pending" },
     { t: "Mode Cardboard pada headset sungguhan", s: "pending" },
-    { t: "Tombol AR web (Scene Viewer / Quick Look) di ponsel sungguhan", s: "pending" },
+    { t: "Coba di ruanganmu: penempatan beberapa furnitur lewat WebXR di Android sungguhan", s: "pending" },
+    { t: "Coba di ruanganmu: AR Quick Look satu produk di iPhone sungguhan", s: "pending" },
     { t: "Proyek VR MilleaLab dibuka di Viewer", s: "pending" }
   ],
   statusLabel: { ok: "Berhasil", pending: "Belum diuji", issue: "Ada kendala" }

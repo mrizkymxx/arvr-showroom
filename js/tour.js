@@ -77,13 +77,13 @@
     g.fillStyle = "rgba(10,24,17,.82)"; rr(g, x0, 20, w, 140, 70); g.fill();
     g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.35)"; g.stroke();
     var cx = x0 + 70, cy = 90;
-    g.fillStyle = sp.type === "portal" ? "#2f9d63" : "#c9a74c";
+    g.fillStyle = sp.type === "portal" ? "#2f9d63" : "#ffffff";
     g.beginPath(); g.arc(cx, cy, 46, 0, 7); g.fill();
     g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
     if (sp.type === "portal") {
       g.lineWidth = 10; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#fff";
       g.beginPath(); g.moveTo(cx - 14, cy); g.lineTo(cx + 14, cy); g.moveTo(cx + 2, cy - 14); g.lineTo(cx + 16, cy); g.lineTo(cx + 2, cy + 14); g.stroke();
-    } else { g.font = "800 60px Georgia,serif"; g.fillStyle = "#1b1405"; g.fillText("i", cx, cy + 3); }
+    } else { g.font = "800 60px Georgia,serif"; g.fillStyle = "#0e1411"; g.fillText("i", cx, cy + 3); }
     g.fillStyle = "#fff"; g.font = "700 54px " + FONT; g.textAlign = "left";
     g.fillText(sp.label, x0 + 140, 92, 440);
     return c.toDataURL("image/png");
@@ -92,9 +92,9 @@
     var c = document.createElement("canvas"); c.width = 1040; c.height = 600;
     var g = c.getContext("2d");
     g.fillStyle = "rgba(9,20,14,.92)"; rr(g, 4, 4, 1032, 592, 44); g.fill();
-    g.lineWidth = 4; g.strokeStyle = "rgba(201,167,76,.8)"; g.stroke();
+    g.lineWidth = 4; g.strokeStyle = "rgba(127,214,166,.8)"; g.stroke();
     g.textBaseline = "alphabetic"; g.textAlign = "left";
-    g.fillStyle = "#c9a74c"; g.font = "700 34px " + FONT; g.fillText("INFO PRODUK", 56, 88);
+    g.fillStyle = "#7fd6a6"; g.font = "700 34px " + FONT; g.fillText("INFO PRODUK", 56, 88);
     g.fillStyle = "#fff"; g.font = "700 58px " + FONT;
     var y = 164;
     wrap(g, sp.title, 920).forEach(function (l) { g.fillText(l, 56, y); y += 66; });

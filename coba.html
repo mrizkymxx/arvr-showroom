@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coba furnitur di ruanganmu | Rizky Atelier</title>
+<meta name="description" content="Letakkan furnitur dengan ukuran asli di ruanganmu lewat kamera ponsel.">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+</head>
+<body data-page="coba">
+<header class="top">
+  <a class="brand" href="index.html">Rizky Atelier</a>
+  <nav aria-label="Menu utama">
+    <a href="index.html" data-page="beranda">Beranda</a>
+    <a href="coba.html" data-page="coba">Coba</a>
+    <a href="tur.html" data-page="tur">Tur 360°</a>
+    <a href="proyek.html" data-page="proyek">Proyek</a>
+  </nav>
+  <button id="theme" class="icon" aria-label="Ganti tema terang atau gelap">◐</button>
+</header>
+
+<main>
+  <div class="pagehead">
+    <h1>Coba di ruanganmu</h1>
+    <p>Pilih furnitur, arahkan kamera ke lantai, lalu ketuk untuk menaruhnya dengan ukuran sebenarnya.</p>
+  </div>
+
+  <div class="stage" id="stagebox">
+    <a-scene id="scene" embedded vr-mode-ui="enabled:false" xr-mode-ui="enabled:false" loading-screen="enabled:false"
+             device-orientation-permission-ui="enabled:false" renderer="antialias:true;alpha:true;colorManagement:true" background="transparent:true"
+             webxr="requiredFeatures:hit-test;optionalFeatures:dom-overlay,local-floor;overlayElement:#xrui">
+      <a-assets timeout="60000">
+        <a-asset-item id="m-kursi-lounge" src="assets/models/kursi-lounge.glb"></a-asset-item>
+        <a-asset-item id="m-meja-kopi" src="assets/models/meja-kopi.glb"></a-asset-item>
+        <a-asset-item id="m-sofa" src="assets/models/sofa-tiga-dudukan.glb"></a-asset-item>
+        <a-asset-item id="m-meja-makan" src="assets/models/meja-makan.glb"></a-asset-item>
+      </a-assets>
+      <a-entity light="type:ambient;intensity:.55;color:#ffffff"></a-entity>
+      <a-entity light="type:directional;intensity:.95" position="1.5 4 2.5"></a-entity>
+      <a-entity light="type:hemisphere;intensity:.45;color:#ffffff;groundColor:#8c8c84"></a-entity>
+      <a-entity id="reticle" visible="false">
+        <a-ring rotation="-90 0 0" radius-inner="0.09" radius-outer="0.12" material="shader:flat;color:#5bbf8a;side:double"></a-ring>
+        <a-circle rotation="-90 0 0" radius="0.025" material="shader:flat;color:#5bbf8a;side:double"></a-circle>
+      </a-entity>
+      <a-entity id="preview"></a-entity>
+      <a-entity id="placed"></a-entity>
+      <a-entity id="cam" camera="fov:40" position="0 1.2 3.6" look-controls="enabled:false" wasd-controls="enabled:false"></a-entity>
+
+      <div id="xrui" hidden>
+        <div class="xr-top">
+          <button class="xr-btn hi" id="b-done">Selesai</button>
+          <p class="xr-chip" id="xrmsg"></p>
+        </div>
+        <div class="xr-bottom">
+          <div class="xr-info" id="xrinfo"></div>
+          <div class="xr-pick" id="xrpick"></div>
+          <div class="xr-acts">
+            <button class="xr-btn" id="b-rot">Putar</button>
+            <button class="xr-btn" id="b-undo">Urungkan</button>
+            <button class="xr-btn" id="b-clear">Kosongkan</button>
+          </div>
+        </div>
+      </div>
+    </a-scene>
+    <div class="meta"><b id="mname"></b><span id="mdims"></span></div>
+  </div>
+
+  <div class="picker" id="picker" role="group" aria-label="Pilih furnitur"></div>
+
+  <div class="action">
+    <button class="btn primary" id="go" disabled>Memeriksa perangkat…</button>
+    <p class="muted small" id="hint"></p>
+  </div>
+  <div class="qrbox" id="qrbox" hidden>
+    <img src="assets/img/qr-coba.png" alt="Kode QR halaman Coba" width="96" height="96">
+    <p>Buka halaman ini di ponsel untuk memakai kamera. Pindai kode QR di samping.</p>
+  </div>
+
+  <model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" alt="Model 3D"
+                style="position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0"></model-viewer>
+</main>
+
+<footer class="foot"><span>© 2026 Muhammad Rizky · Praktikum Teknologi AR/VR · UNISNU Jepara</span><span>Model 3D adalah rekonstruksi visual, bukan CAD pabrikan.</span></footer>
+
+<script src="vendor/aframe.min.js"></script>
+<script type="module" src="vendor/model-viewer.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/coba.js"></script>
+</body>
+</html>

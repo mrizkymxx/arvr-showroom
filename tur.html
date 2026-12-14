@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tur showroom 360° | Rizky Atelier</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+</head>
+<body data-page="tur">
+<header class="top">
+  <a class="brand" href="index.html">Rizky Atelier</a>
+  <nav aria-label="Menu utama">
+    <a href="index.html" data-page="beranda">Beranda</a>
+    <a href="coba.html" data-page="coba">Coba</a>
+    <a href="tur.html" data-page="tur">Tur 360°</a>
+    <a href="proyek.html" data-page="proyek">Proyek</a>
+  </nav>
+  <button id="theme" class="icon" aria-label="Ganti tema terang atau gelap">◐</button>
+</header>
+
+<main>
+  <div class="pagehead">
+    <h1>Tur showroom 360°</h1>
+    <p>Geser untuk melihat sekeliling. Ketuk tanda panah untuk pindah ruang, dan tanda “i” untuk info produk.</p>
+  </div>
+
+  <div class="seg" id="roombar" role="group" aria-label="Pilih ruang"></div>
+  <p class="muted small" id="roomname" style="margin-top:8px"></p>
+
+  <div class="tourbox" id="tourbox">
+    <div id="tourhost"><p class="muted" style="padding:24px;color:#ccc">Memuat tur…</p></div>
+    <div class="fade" id="fade"><span>Memuat panorama…</span></div>
+    <button class="btn exit" id="exitvr" hidden>Keluar</button>
+  </div>
+
+  <div class="row" style="margin-top:14px">
+    <button class="btn" id="cardboard">Layar terbelah (Cardboard)</button>
+    <button class="btn" id="gyro" hidden>Aktifkan sensor gerak</button>
+  </div>
+
+  <h2 style="margin-top:36px;font-size:1.2rem">Info produk di ruangan ini</h2>
+  <div class="infolist" id="infolist"></div>
+</main>
+
+<footer class="foot"><span>© 2026 Muhammad Rizky · Praktikum Teknologi AR/VR · UNISNU Jepara</span><span>Panorama dirender sendiri dengan Blender.</span></footer>
+
+<script src="vendor/aframe.min.js"></script>
+<script src="js/tour.js"></script>
+<script>Tour.init(); Tour.setActive(true);</script>
+</body>
+</html>
