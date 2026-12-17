@@ -73,10 +73,20 @@
     $("#mname").textContent = sel.name;
     $("#mdims").textContent = sel.dimText + " (L × D × T)";
     $("#xrinfo").textContent = sel.name + " · " + sel.dimText + " · " + placed.length + " di ruangan";
+    wishBtn();
   }
+  function wishBtn() {
+    var on = RA.wish.has(sel.id);
+    $("#wish").setAttribute("aria-pressed", on ? "true" : "false");
+    $("#wish").textContent = on ? "Tersimpan di daftar" : "Simpan ke daftar";
+    $("#b-wish").textContent = on ? "Tersimpan" : "Simpan";
+  }
+  $("#wish").addEventListener("click", function () { RA.wish.toggle(sel.id); wishBtn(); });
+  $("#b-wish").addEventListener("click", function () { if (!RA.wish.has(sel.id)) RA.wish.add(sel.id); wishBtn(); msg(sel.name + " disimpan ke Daftar pilihan."); });
   function select(p, scrollUp) {
     sel = p;
     markSelected();
+    RA.track("product_view", p.id, inAR ? "ar" : "katalog");
     if (!inAR) showPreview();
     if (mode === "single") mv.setAttribute("src", p.src);
     if (scrollUp && !inAR) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
@@ -131,6 +141,7 @@
     e.object3D.rotation.set(0, yaw * Math.PI / 180, 0);
     placedRoot.appendChild(e);
     placed.push({ el: e, yaw: yaw });
+    RA.track("ar_place", sel.id, String(placed.length));
     markSelected();
     msg(sel.name + " ditaruh. Ketuk lagi untuk menambah.");
     return e;
@@ -210,12 +221,12 @@
     if (m === "multi") {
       go.textContent = "Mulai kamera";
       hint.textContent = "Ketuk layar untuk menaruh. Tambahkan beberapa furnitur untuk melihat apakah semuanya muat.";
-      go.onclick = function () { scene.enterAR().catch(function (e) { hint.textContent = "Kamera tidak bisa dibuka: " + (e && e.message || e); }); };
+      go.onclick = function () { RA.track("ar_start", sel.id, "webxr"); scene.enterAR().catch(function (e) { hint.textContent = "Kamera tidak bisa dibuka: " + (e && e.message || e); }); };
     } else if (m === "single") {
       go.textContent = "Lihat di ruanganmu";
       hint.textContent = "Perangkat ini menampilkan satu furnitur per sesi AR.";
       mv.setAttribute("src", sel.src);
-      go.onclick = function () { mv.activateAR(); };
+      go.onclick = function () { RA.track("ar_start", sel.id, "model-viewer"); mv.activateAR(); };
     } else {
       go.textContent = "Butuh ponsel";
       go.disabled = true;

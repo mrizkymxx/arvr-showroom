@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dasbor pemilik | Rizky Atelier</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+</head>
+<body data-page="dasbor">
+<header class="top">
+  <a class="brand" href="index.html">Rizky Atelier</a>
+  <nav aria-label="Menu utama">
+    <a href="index.html" data-page="beranda">Beranda</a>
+    <a href="coba.html" data-page="coba">Coba</a>
+    <a href="tur.html" data-page="tur">Tur 360°</a>
+  </nav>
+  <button id="theme" class="icon" aria-label="Ganti tema terang atau gelap">◐</button>
+</header>
+
+<main>
+  <div class="pagehead">
+    <h1 style="font-size:clamp(1.8rem,5vw,2.8rem)">Dasbor pemilik</h1>
+    <p>Apa yang dilakukan pengunjung di showroom AR/VR: produk mana yang dilihat, dicoba di ruangan, disimpan, lalu dimintakan penawaran. Data asli dari situs ini, tanpa data pribadi.</p>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <select class="select" id="days" aria-label="Periode">
+      <option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option>
+    </select>
+    <button class="btn" id="reload" type="button">Muat ulang</button>
+    <span class="muted small" id="stamp"></span>
+  </div>
+
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+
+  <section class="panel" aria-labelledby="h-req">
+    <h2 id="h-req">Permintaan penawaran</h2>
+    <div id="req"></div>
+    <details style="margin-top:10px"><summary class="muted small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Buka detail kontak (khusus pemilik)</summary>
+      <div class="row" style="margin-top:8px"><input class="inp" id="key" type="password" placeholder="Kunci pemilik" autocomplete="off" style="flex:1;min-width:200px"><button class="btn" id="unlock" type="button">Buka</button></div>
+      <div id="full" style="margin-top:10px"></div>
+    </details>
+  </section>
+
+  <div class="two">
+    <section class="panel" aria-labelledby="h-fun">
+      <h2 id="h-fun">Corong pengunjung (sesi)</h2>
+      <div class="funnel" id="funnel"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-day">
+      <h2 id="h-day">Sesi per hari</h2>
+      <div class="chart" id="chart" role="img" aria-label="Grafik jumlah sesi per hari"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-top">
+    <h2 id="h-top">Produk paling diminati</h2>
+    <div style="overflow-x:auto"><table class="t" id="top"></table></div>
+  </section>
+
+  <div class="two">
+    <section class="panel" aria-labelledby="h-tour"><h2 id="h-tour">Tur 360°</h2><div id="tour"></div></section>
+    <section class="panel" aria-labelledby="h-dev"><h2 id="h-dev">Perangkat</h2><div id="dev"></div></section>
+  </div>
+</main>
+
+<footer class="foot"><span>© 2026 Muhammad Rizky · Proyek Akhir Teknologi AR/VR · UNISNU Jepara</span><span>Sumber data: Cloudflare D1 lewat arvr-api.muhammadrizky.tech</span></footer>
+
+<script src="js/data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API = "https://arvr-api.muhammadrizky.tech", $ = function (s) { return document.querySelector(s); };
+  var byId = {}; PRODUCTS.forEach(function (p) { byId[p.id] = p; });
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var fmt = function (n) { return (n || 0).toLocaleString("id-ID"); };
+  var pct = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
+  var tgl = function (ts) { return new Date(ts).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }); };
+  var SCENE = { tamu: "Ruang tamu", makan: "Ruang makan" };
+
+  function load() {
+    $("#kpis").innerHTML = "<p class='muted'>Memuat data…</p>";
+    fetch(API + "/stats?days=" + $("#days").value).then(function (r) { return r.json(); }).then(render)
+      .catch(function () { $("#kpis").innerHTML = "<p class='notice err'>Data tidak bisa dimuat. Periksa koneksi lalu tekan Muat ulang.</p>"; });
+  }
+  function render(s) {
+    var t = s.byType || {}, f = s.funnel || {};
+    $("#stamp").textContent = "Diperbarui " + tgl(s.generated);
+    var k = [["Sesi", s.sessions], ["Produk dilihat", t.product_view], ["AR dibuka", t.ar_start], ["Furnitur ditaruh di ruangan", t.ar_place],
+             ["Disimpan ke daftar", t.wish_add], ["Permintaan penawaran", s.requestCount]];
+    $("#kpis").innerHTML = k.map(function (x) { return "<div class='kpi'><b>" + fmt(x[1]) + "</b><span>" + x[0] + "</span></div>"; }).join("");
+
+    $("#req").innerHTML = s.requests.length ? "<table class='t'><thead><tr><th>#</th><th>Waktu</th><th>Nama</th><th>Kota</th><th class='n'>Produk</th><th class='n'>Unit</th><th>Status</th></tr></thead><tbody>" +
+      s.requests.map(function (r) { return "<tr><td>" + r.id + "</td><td>" + tgl(r.ts) + "</td><td>" + esc(r.nama) + "</td><td>" + esc(r.kota) + "</td><td class='n'>" + r.produk + "</td><td class='n'>" + r.unit + "</td><td>" + esc(r.status) + "</td></tr>"; }).join("") + "</tbody></table>"
+      : "<p class='muted'>Belum ada permintaan pada periode ini. Permintaan masuk dari halaman Daftar pilihan.</p>";
+
+    var steps = [["Membuka situs", f.page_view], ["Melihat produk", f.product_view], ["Membuka AR", f.ar_start], ["Menyimpan ke daftar", f.wish_add], ["Minta penawaran", f.quote_submit]];
+    var base = steps[0][1] || 0;
+    $("#funnel").innerHTML = steps.map(function (x) {
+      var w = base ? Math.max(2, (x[1] || 0) / base * 100) : 0;
+      return "<div class='fbar'><span>" + x[0] + "</span><span class='tr'><i style='width:" + w + "%'></i></span><span class='n'>" + fmt(x[1]) + " · " + pct(x[1] || 0, base) + "</span></div>";
+    }).join("");
+
+    var mx = Math.max.apply(null, s.daily.map(function (d) { return d.sesi; }).concat([1]));
+    $("#chart").innerHTML = s.daily.length ? s.daily.map(function (d) {
+      return "<div class='c' title='" + d.d + ": " + d.sesi + " sesi, " + d.ar + " AR'><span>" + d.sesi + "</span><i style='height:" + Math.round(d.sesi / mx * 100) + "px'></i><span>" + d.d.slice(8) + "/" + d.d.slice(5, 7) + "</span></div>";
+    }).join("") : "<p class='muted'>Belum ada sesi.</p>";
+
+    $("#top").innerHTML = s.top.length ? "<thead><tr><th>Produk</th><th>Koleksi</th><th class='n'>Dilihat</th><th class='n'>AR</th><th class='n'>Ditaruh</th><th class='n'>Disimpan</th><th class='n'>Lihat→AR</th></tr></thead><tbody>" +
+      s.top.map(function (r) { var p = byId[r.product] || { name: r.product, colName: "-" };
+        return "<tr><td>" + esc(p.name) + "</td><td>" + esc(p.colName) + "</td><td class='n'>" + r.views + "</td><td class='n'>" + r.ar + "</td><td class='n'>" + r.placed + "</td><td class='n'>" + r.wish + "</td><td class='n'>" + pct(r.ar, r.views) + "</td></tr>"; }).join("") + "</tbody>"
+      : "<tbody><tr><td class='muted'>Belum ada produk yang dilihat pada periode ini.</td></tr></tbody>";
+
+    $("#tour").innerHTML = s.tour.length ? s.tour.map(function (r) { return "<p>" + esc(SCENE[r.scene] || r.scene) + ": <b>" + fmt(r.n) + "</b> kunjungan</p>"; }).join("") + "<p class='muted small'>Info produk dibuka: " + fmt(t.tour_info) + " kali</p>"
+      : "<p class='muted'>Belum ada kunjungan tur.</p>";
+    var dv = s.device || {}, tot = (dv.mobile || 0) + (dv.desktop || 0);
+    $("#dev").innerHTML = "<p>Ponsel: <b>" + fmt(dv.mobile) + "</b> sesi (" + pct(dv.mobile || 0, tot) + ")</p><p>Desktop: <b>" + fmt(dv.desktop) + "</b> sesi (" + pct(dv.desktop || 0, tot) + ")</p><p class='muted small'>AR kamera hanya bisa dipakai di ponsel.</p>";
+  }
+  $("#days").addEventListener("change", load);
+  $("#reload").addEventListener("click", load);
+  $("#unlock").addEventListener("click", function () {
+    fetch(API + "/requests", { headers: { "X-Owner-Key": $("#key").value } }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) { $("#full").innerHTML = "<p class='err'>" + esc(j.error || "Gagal") + "</p>"; return; }
+      $("#full").innerHTML = j.requests.length ? j.requests.map(function (r) {
+        return "<div class='notice'><b>#" + r.id + " · " + esc(r.nama) + " · " + esc(r.kota) + "</b><p class='muted small'>" + tgl(r.ts) + (r.kontak ? " · " + esc(r.kontak) : "") + "</p><ul>" +
+          r.items.map(function (i) { return "<li>" + i.qty + " × " + esc((byId[i.id] || { name: i.id }).name) + "</li>"; }).join("") + "</ul>" + (r.catatan ? "<p>" + esc(r.catatan) + "</p>" : "") + "</div>";
+      }).join("") : "<p class='muted'>Belum ada permintaan.</p>";
+    });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

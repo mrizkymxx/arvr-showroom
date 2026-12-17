@@ -130,6 +130,7 @@
   }
 
   function openInfo(sp) {
+    if (window.RA) RA.track("tour_info", null, sp.id);
     closePanel();
     var e = document.createElement("a-entity");
     place(e, sp.lon, sp.el + 12, 3.2);
@@ -195,6 +196,7 @@
       look(st.lon, st.el);
       buildUI(id);
       fadeEl.classList.remove("on");
+      if (window.RA) RA.track("tour_scene", null, id);
     }
     var img = new Image();
     img.onload = function () {

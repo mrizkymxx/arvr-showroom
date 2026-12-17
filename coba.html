@@ -7,6 +7,7 @@
 <meta name="description" content="Pilih dari 94 furnitur, lalu letakkan dengan ukuran asli di ruanganmu lewat kamera ponsel.">
 <link rel="stylesheet" href="css/site.css">
 <script src="js/site.js"></script>
+<script src="js/bisnis.js"></script>
 </head>
 <body data-page="coba">
 <header class="top">
@@ -15,6 +16,7 @@
     <a href="index.html" data-page="beranda">Beranda</a>
     <a href="coba.html" data-page="coba">Coba</a>
     <a href="tur.html" data-page="tur">Tur 360°</a>
+    <a href="daftar.html" data-page="daftar">Daftar<span class="wishcount" hidden></span></a>
   </nav>
   <button id="theme" class="icon" aria-label="Ganti tema terang atau gelap">◐</button>
 </header>
@@ -53,6 +55,7 @@
             <button class="xr-btn" id="b-rot">Putar</button>
             <button class="xr-btn" id="b-undo">Urungkan</button>
             <button class="xr-btn" id="b-clear">Kosongkan</button>
+            <button class="xr-btn" id="b-wish">Simpan</button>
           </div>
         </div>
       </div>
@@ -61,7 +64,7 @@
   </div>
 
   <div class="action">
-    <button class="btn primary" id="go" disabled>Memeriksa perangkat…</button>
+    <div class="row"><button class="btn primary" id="go" disabled>Memeriksa perangkat…</button><button class="btn" id="wish" type="button" aria-pressed="false">Simpan ke daftar</button></div>
     <p class="muted small" id="hint"></p>
   </div>
   <div class="qrbox" id="qrbox" hidden>
@@ -83,7 +86,7 @@
                 style="position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0"></model-viewer>
 </main>
 
-<footer class="foot"><span>© 2026 Muhammad Rizky · Praktikum Teknologi AR/VR · UNISNU Jepara</span><span>Model 3D adalah rekonstruksi visual, bukan CAD pabrikan.</span></footer>
+<footer class="foot"><span>© 2026 Muhammad Rizky · Praktikum Teknologi AR/VR · UNISNU Jepara</span><span>Model 3D adalah rekonstruksi visual, bukan CAD pabrikan.</span><a href="dasbor.html">Dasbor pemilik</a></footer>
 
 <script src="vendor/aframe.min.js"></script>
 <script type="module" src="vendor/model-viewer.min.js"></script>

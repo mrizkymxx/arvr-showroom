@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daftar pilihan | Rizky Atelier</title>
+<meta name="description" content="Furnitur yang kamu simpan, siap dimintakan penawaran harga.">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+<script src="js/bisnis.js"></script>
+</head>
+<body data-page="daftar">
+<header class="top">
+  <a class="brand" href="index.html">Rizky Atelier</a>
+  <nav aria-label="Menu utama">
+    <a href="index.html" data-page="beranda">Beranda</a>
+    <a href="coba.html" data-page="coba">Coba</a>
+    <a href="tur.html" data-page="tur">Tur 360°</a>
+    <a href="daftar.html" data-page="daftar">Daftar<span class="wishcount" hidden></span></a>
+  </nav>
+  <button id="theme" class="icon" aria-label="Ganti tema terang atau gelap">◐</button>
+</header>
+
+<main>
+  <div class="pagehead">
+    <h1>Daftar pilihan</h1>
+    <p>Furnitur yang kamu simpan saat mencoba di ruangan. Atur jumlahnya, lalu minta penawaran harga ke workshop.</p>
+  </div>
+
+  <div class="wl" id="wl" aria-live="polite"></div>
+
+  <section id="formbox" hidden>
+    <h2 style="margin-top:32px;font-size:1.25rem">Minta penawaran</h2>
+    <form id="qf" novalidate>
+      <div class="formgrid">
+        <div class="fld"><label for="nama">Nama</label><input class="inp" id="nama" autocomplete="name" placeholder="Nama kamu" required maxlength="60"></div>
+        <div class="fld"><label for="kota">Kota pengiriman</label><input class="inp" id="kota" autocomplete="address-level2" placeholder="Kota" required maxlength="60"></div>
+        <div class="fld full"><label for="kontak">WhatsApp atau email (opsional)</label><input class="inp" id="kontak" autocomplete="tel" placeholder="Supaya pemilik bisa membalas" maxlength="80"></div>
+        <div class="fld full"><label for="catatan">Catatan (opsional)</label><textarea class="inp" id="catatan" placeholder="Warna finishing, ukuran khusus, atau pertanyaan lain" maxlength="400"></textarea></div>
+      </div>
+      <div class="action"><button class="btn primary" id="send" type="submit">Kirim permintaan</button>
+        <p class="muted small">Harga dihitung dan dikirim oleh pemilik workshop. Data kontak hanya dipakai untuk membalas permintaan ini.</p></div>
+    </form>
+    <div id="result" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer class="foot"><span>© 2026 Muhammad Rizky · Proyek Akhir Teknologi AR/VR · UNISNU Jepara</span><span>Punya pertanyaan umum? <a href="https://asisten-mebel.muhammadrizky.tech">Tanya asisten AI</a></span><a href="dasbor.html">Dasbor pemilik</a></footer>
+
+<script src="js/data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var byId = {}; PRODUCTS.forEach(function (p) { byId[p.id] = p; });
+  function render() {
+    var L = RA.wish.list().filter(function (x) { return byId[x.id]; });
+    var wl = $("#wl");
+    $("#formbox").hidden = !L.length;
+    if (!L.length) {
+      wl.innerHTML = "<div class='empty'>Daftar masih kosong. Buka <a class='link' href='coba.html'>Coba</a>, pilih furnitur, lalu tekan <b>Simpan ke daftar</b>. Saat AR aktif, tombol <b>Simpan</b> ada di bawah layar.</div>";
+      return;
+    }
+    wl.innerHTML = "";
+    L.forEach(function (x) {
+      var p = byId[x.id], d = document.createElement("div");
+      d.className = "wi";
+      d.innerHTML = "<a href='coba.html?p=" + p.id + "'><img alt='' src='" + p.thumb + "'></a><div><h3></h3><p></p></div>" +
+        "<div class='ctl'><label class='sr' for='q-" + p.id + "' style='position:absolute;left:-9999px'>Jumlah</label><input class='qty' id='q-" + p.id + "' type='number' min='1' max='99' value='" + x.qty + "'>" +
+        "<button class='btn' type='button'>Hapus</button></div>";
+      d.querySelector("h3").textContent = p.name;
+      d.querySelector("p").textContent = p.colName + " · " + p.dimText;
+      d.querySelector(".qty").addEventListener("change", function (e) { RA.wish.setQty(p.id, +e.target.value); });
+      d.querySelector(".btn").addEventListener("click", function () { RA.wish.remove(p.id); render(); });
+      wl.appendChild(d);
+    });
+  }
+  render();
+  $("#qf").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nama = $("#nama").value.trim(), kota = $("#kota").value.trim(), out = $("#result");
+    if (!nama || !kota) { out.innerHTML = "<p class='notice err'>Isi nama dan kota pengiriman dulu.</p>"; ($(!nama ? "#nama" : "#kota")).focus(); return; }
+    var btn = $("#send"); btn.disabled = true; btn.textContent = "Mengirim…";
+    var items = RA.wish.list();
+    fetch(RA.api + "/quote", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: RA.sid, nama: nama, kota: kota, kontak: $("#kontak").value.trim(), catatan: $("#catatan").value.trim(), items: items }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || "Gagal mengirim.");
+        items.forEach(function (x) { RA.track("quote_submit", x.id, String(j.id)); });
+        RA.wish.clear(); $("#qf").reset(); render();
+        out.innerHTML = "<div class='notice ok'><b>Permintaan #" + j.id + " terkirim.</b><p class='muted'>Pemilik workshop akan menghitung harga dan membalas lewat kontak yang kamu tulis.</p></div>";
+        $("#formbox").hidden = false; $("#qf").hidden = true;
+      })
+      .catch(function (err) { out.innerHTML = "<p class='notice err'>" + err.message + " Coba lagi sebentar.</p>"; })
+      .finally(function () { btn.disabled = false; btn.textContent = "Kirim permintaan"; });
+  });
+})();
+</script>
+</body>
+</html>
